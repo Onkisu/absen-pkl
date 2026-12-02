@@ -1,0 +1,17 @@
+{
+  "name": "absen-pkl",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "seed": "node --env-file=.env scripts/seed.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "next": "^15",
+    "react": "^19",
+    "react-dom": "^19",
+    "pg": "^8"
+  }
+}
