@@ -5,6 +5,7 @@ import { wajib } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { TZ, hariIni, jam } from '@/lib/waktu';
 import { absen } from './actions';
+import TombolNotif from '@/components/TombolNotif';
 
 export default async function Siswa({ searchParams }) {
   const u = await wajib('siswa');
@@ -27,6 +28,7 @@ export default async function Siswa({ searchParams }) {
         {hari && !hari.pulang_at && <TombolAbsen key="pulang" jenis="pulang" label="Check Out" action={absen} />}
         {hari?.pulang_at && <p className="ok">Absen hari ini sudah lengkap.</p>}
       </div>
+      <TombolNotif kunci={process.env.VAPID_PUBLIC} />
       <div className="kartu">
         <h3>Riwayat</h3>
         <table>

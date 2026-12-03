@@ -6,12 +6,14 @@
     "build": "next build",
     "start": "next start",
     "seed": "node --env-file=.env scripts/seed.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "pengingat": "node --env-file=.env scripts/pengingat.mjs"
   },
   "dependencies": {
     "next": "^15",
+    "pg": "^8",
     "react": "^19",
     "react-dom": "^19",
-    "pg": "^8"
+    "web-push": "^4.0.0"
   }
 }
