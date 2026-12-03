@@ -1,8 +1,9 @@
 import Notif from '@/components/Notif';
+import JamLive from '@/components/JamLive';
 import TombolAbsen from '@/components/TombolAbsen';
 import { wajib } from '@/lib/auth';
 import { q } from '@/lib/db';
-import { hariIni, jam } from '@/lib/waktu';
+import { TZ, hariIni, jam } from '@/lib/waktu';
 import { absen } from './actions';
 
 export default async function Siswa({ searchParams }) {
@@ -14,7 +15,7 @@ export default async function Siswa({ searchParams }) {
     <>
       <Notif sp={await searchParams} />
       <div className="kartu hero">
-        <h2>Absen {hariIni()}</h2>
+        <JamLive zona={TZ} />
         <div>{tempat ? `${tempat.nama} (radius ${tempat.radius_m} m)` : 'Tempat PKL belum diatur admin.'}</div>
                 {tempat && <div>Jam kerja {tempat.jam_masuk.slice(0, 5)} - {tempat.jam_pulang.slice(0, 5)}</div>}
         {hari?.terlambat_menit > 0 && <div><b>Terlambat {hari.terlambat_menit} menit</b></div>}
