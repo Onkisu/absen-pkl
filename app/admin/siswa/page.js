@@ -3,6 +3,7 @@ import { wajib } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { simpanSiswa } from '../actions';
 import { imporSiswa } from './impor-actions';
+import FormImpor from '@/components/FormImpor';
 
 function Form({ s, kelas, tempat }) {
   return (
@@ -46,15 +47,7 @@ export default async function Siswa({ searchParams }) {
   return (
     <>
       <Notif sp={await searchParams} />
-            <div className="kartu">
-        <h2>Impor dari Excel / CSV</h2>
-        <p className="kecil">Siswa baru: username = NIS, password awal = NISN. NIS yang sudah ada akan diperbarui.</p>
-        <form action={imporSiswa} className="grid">
-          <label>File (.xlsx / .csv)<input type="file" name="file" accept=".xlsx,.csv" required /></label>
-          <button>Impor</button>
-          <a className="tombol" href="/admin/siswa/template">Download Template</a>
-        </form>
-      </div>
+      <FormImpor />
       <div className="kartu"><h2>Tambah Siswa</h2><Form kelas={kelas} tempat={tempat} /></div>
       {siswa.map((s) => (
         <details className="kartu" key={s.id}>

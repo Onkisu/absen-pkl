@@ -118,3 +118,5 @@ hr { border:0; border-top:1px solid var(--garis); margin:18px 0; }
   main > * { animation:none; }
   .cetak { break-inside:avoid; box-shadow:none; }
 }
+.lencana.ubah { background:#fef3c7; color:#92400e; }
+.gulir { max-height:60vh; overflow:auto; margin-bottom:14px; }
