@@ -51,14 +51,18 @@ export async function simpanSiswa(f) {
   const tempat = teks(f, 'tempat_id');
   if (!username || !nama || !kelas || !tempat) gagal(hal, 'Semua data siswa wajib diisi.');
   if ((!id || password) && password.length < 6) gagal(hal, 'Password minimal 6 karakter.');
-  const hash = password ? hashPassword(password) : null;
+    const hash = password ? hashPassword(password) : null;
+  const biodata = ['nisn', 'jk', 'ttl', 'no_hp'].map((k) => teks(f, k) || null);
   if (id)
     await jalankan(hal,
-      `UPDATE users SET username=$1,nama=$2,kelas_id=$3,tempat_id=$4,aktif=$5,password_hash=COALESCE($6,password_hash)
-       WHERE id=$7 AND role='siswa'`,
-      [username, nama, kelas, tempat, f.get('aktif') === 'on', hash, id]);
-  await jalankan(hal, "INSERT INTO users(username,nama,kelas_id,tempat_id,password_hash,role) VALUES($1,$2,$3,$4,$5,'siswa')", [username, nama, kelas, tempat, hash]);
+      `UPDATE users SET username=$1,nama=$2,kelas_id=$3,tempat_id=$4,aktif=$5,password_hash=COALESCE($6,password_hash),
+       nisn=$7,jk=$8,ttl=$9,no_hp=$10 WHERE id=$11 AND role='siswa'`,
+      [username, nama, kelas, tempat, f.get('aktif') === 'on', hash, ...biodata, id]);
+  await jalankan(hal,
+    "INSERT INTO users(username,nama,kelas_id,tempat_id,password_hash,nisn,jk,ttl,no_hp,role) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'siswa')",
+    [username, nama, kelas, tempat, hash, ...biodata]);
 }
+
 
 export async function tambahJurusan(f) {
   await wajib('admin');

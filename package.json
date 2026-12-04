@@ -10,6 +10,7 @@
     "pengingat": "node --env-file=.env scripts/pengingat.mjs"
   },
   "dependencies": {
+    "exceljs": "^4.4.0",
     "next": "^15",
     "pg": "^8",
     "react": "^19",
