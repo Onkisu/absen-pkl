@@ -120,3 +120,6 @@ hr { border:0; border-top:1px solid var(--garis); margin:18px 0; }
 }
 .lencana.ubah { background:#fef3c7; color:#92400e; }
 .gulir { max-height:60vh; overflow:auto; margin-bottom:14px; }
+.cari { display:flex; gap:8px; margin-bottom:8px; }
+.peta { height:min(60vh,380px); border-radius:14px; margin:8px 0; position:relative; z-index:0; }
+button.saran { display:block; width:100%; margin-bottom:6px; text-align:left; background:var(--isian); color:var(--teks); border:1px solid var(--garis); box-shadow:none; font-weight:500; font-size:13px; }
