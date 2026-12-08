@@ -1,0 +1,3 @@
+ALTER TABLE absensi
+  ADD COLUMN IF NOT EXISTS masuk_foto TEXT,
+  ADD COLUMN IF NOT EXISTS pulang_foto TEXT;

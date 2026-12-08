@@ -26,24 +26,43 @@ export async function absen(form) {
   const cek = cekLokasi(tempat, lat, lng, akurasi);
   if (!cek.ok) gagal('/siswa', cek.pesan);
 
+  if (!['masuk', 'pulang'].includes(jenis)) gagal('/siswa', 'Aksi tidak dikenal.');
+
+  // Selfie wajib, isinya dicek (bukan cuma nama file)
+  const selfie = form.get('selfie');
+  if (!selfie || typeof selfie === 'string' || !selfie.size) gagal('/siswa', 'Selfie wajib diambil.');
+  if (selfie.size > 3 * 1024 * 1024) gagal('/siswa', 'Ukuran selfie terlalu besar.');
+  const buf = Buffer.from(await selfie.arrayBuffer());
+  const tipe = jenisFoto(buf);
+  if (!tipe) gagal('/siswa', 'Selfie harus berupa foto JPG, PNG, atau WEBP.');
+  const dir = path.join(process.cwd(), 'uploads');
+  await mkdir(dir, { recursive: true });
+  const namaFoto = `${randomUUID()}.${tipe.ext}`;
+  await writeFile(path.join(dir, namaFoto), buf);
+  // Kalau absen ditolak (mis. sudah check in), foto yang baru ditulis dibuang lagi
+  const batalkan = async (pesan) => {
+    await unlink(path.join(dir, namaFoto)).catch(() => {});
+    gagal('/siswa', pesan);
+  };
+
   if (jenis === 'masuk') {
-      const rows = await q(
-      `INSERT INTO absensi(user_id,tempat_id,tanggal,masuk_lat,masuk_lng,masuk_jarak_m,terlambat_menit)
-       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (user_id,tanggal) DO NOTHING RETURNING id`,
-      [u.id, tempat.id, tanggal, lat, lng, cek.jarak, menitTerlambat(menitSekarang(), tempat.jam_masuk, tempat.toleransi_menit)]
+    const rows = await q(
+      `INSERT INTO absensi(user_id,tempat_id,tanggal,masuk_lat,masuk_lng,masuk_jarak_m,terlambat_menit,masuk_foto)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (user_id,tanggal) DO NOTHING RETURNING id`,
+      [u.id, tempat.id, tanggal, lat, lng, cek.jarak, menitTerlambat(menitSekarang(), tempat.jam_masuk, tempat.toleransi_menit), namaFoto]
     );
-    if (!rows.length) gagal('/siswa', 'Kamu sudah check in hari ini.');
+    if (!rows.length) await batalkan('Kamu sudah check in hari ini.');
     sukses('/siswa', 'Check in berhasil.');
   }
   if (jenis === 'pulang') {
-        if (menitSekarang() < keMenit(tempat.jam_pulang))
-      gagal('/siswa', `Belum jam pulang. Check out mulai ${tempat.jam_pulang.slice(0, 5)}.`);
+    if (menitSekarang() < keMenit(tempat.jam_pulang))
+      await batalkan(`Belum jam pulang. Check out mulai ${tempat.jam_pulang.slice(0, 5)}.`);
     const rows = await q(
-      `UPDATE absensi SET pulang_at=now(), pulang_lat=$3, pulang_lng=$4, pulang_jarak_m=$5
+      `UPDATE absensi SET pulang_at=now(), pulang_lat=$3, pulang_lng=$4, pulang_jarak_m=$5, pulang_foto=$6
        WHERE user_id=$1 AND tanggal=$2 AND pulang_at IS NULL RETURNING id`,
-      [u.id, tanggal, lat, lng, cek.jarak]
+      [u.id, tanggal, lat, lng, cek.jarak, namaFoto]
     );
-    if (!rows.length) gagal('/siswa', 'Belum check in, atau sudah check out.');
+    if (!rows.length) await batalkan('Belum check in, atau sudah check out.');
     sukses('/siswa', 'Check out berhasil.');
   }
   gagal('/siswa', 'Aksi tidak dikenal.');
