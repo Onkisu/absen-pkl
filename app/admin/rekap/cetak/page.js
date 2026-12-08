@@ -9,7 +9,7 @@ export default async function Cetak({ searchParams }) {
   const rows = (await detail(r)).filter((s) => s.laporan_id);
   return (
     <>
-      <h2>Laporan PKL {r.dari} s/d {r.sampai}</h2>
+      <h2>Laporan PKL {r.dari} s/d {r.sampai}{r.cari && ` · "${r.cari}"`}</h2>
       <p><TombolCetak /></p>
       {!rows.length && <p>Belum ada laporan.</p>}
       {rows.map((s) => (

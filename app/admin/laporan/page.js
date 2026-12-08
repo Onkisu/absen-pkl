@@ -1,23 +1,30 @@
-import Filter from '@/components/Filter';
+import FilterRentang from '@/components/FilterRentang';
 import { wajib } from '@/lib/auth';
-import { bacaFilter, daftarKelas, monitoring } from '@/lib/query';
+import { daftarKelas } from '@/lib/query';
+import { BATAS_LAPORAN, daftarLaporan, qs, rentang } from '@/lib/rekap';
 
 export default async function Laporan({ searchParams }) {
   await wajib('admin');
-  const f = bacaFilter(await searchParams);
-  const rows = (await monitoring(f)).filter((r) => r.laporan_id);
+  const r = rentang(await searchParams, true);
+  const rows = await daftarLaporan(r);
+  const q = qs(r);
   return (
     <>
-      <Filter tanggal={f.tanggal} pilih={f.kelas} kelas={await daftarKelas()} />
-      {!rows.length && <p>Belum ada laporan.</p>}
+      <FilterRentang r={r} kelas={await daftarKelas()}>
+        <a className="tombol" href={`/admin/rekap/detail?${q}`}>Download Detail</a>
+        <a className="tombol" href={`/admin/rekap/cetak?${q}`}>Laporan + Foto (PDF)</a>
+      </FilterRentang>
+      <p className="kecil">{rows.length} laporan{rows.length >= BATAS_LAPORAN ? ` (dibatasi ${BATAS_LAPORAN} terbaru, persempit tanggal atau cari nama)` : ''}</p>
+      {!rows.length && <p>Tidak ada laporan.</p>}
       <div className="galeri">
-      {rows.map((r) => (
-        <div className="kartu" key={r.id}>
-          <b>{r.nama}</b> · {r.kelas} · {r.tempat}
-          <p style={{ whiteSpace: 'pre-wrap' }}>{r.kegiatan}</p>
-          <a href={`/foto/${r.laporan_id}`} target="_blank"><img className="foto" src={`/foto/${r.laporan_id}`} alt={`Bukti ${r.nama}`} /></a>
-        </div>
-      ))}
+        {rows.map((l) => (
+          <div className="kartu" key={l.id}>
+            <b>{l.nama}</b> · {l.kelas} · {l.tanggal}
+            <div className="kecil">{l.tempat}</div>
+            <p style={{ whiteSpace: 'pre-wrap' }}>{l.kegiatan}</p>
+            <a href={`/foto/${l.id}`} target="_blank"><img className="foto" src={`/foto/${l.id}`} alt={`Bukti ${l.nama}`} loading="lazy" /></a>
+          </div>
+        ))}
       </div>
     </>
   );

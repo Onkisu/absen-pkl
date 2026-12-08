@@ -1,6 +1,6 @@
 import { userSaatIni } from '@/lib/auth';
 import { sel } from '@/lib/csv.mjs';
-import { rentang, rekap } from '@/lib/rekap';
+import { akhiran, rentang, rekap } from '@/lib/rekap';
 
 export async function GET(req) {
   const u = await userSaatIni();
@@ -10,6 +10,6 @@ export async function GET(req) {
   const data = [['Username', 'Nama', 'Kelas', 'Hadir', 'Lupa check out', 'Laporan'],
     ...rows.map((s) => [s.username, s.nama, s.kelas, s.hadir, s.tanpa_pulang, s.laporan])];
   return new Response('﻿' + data.map((b) => b.map(sel).join(',')).join('\r\n'), {
-    headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="rekap-${r.dari}-${r.sampai}.csv"` },
+    headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="rekap-${r.dari}-${r.sampai}${akhiran(r)}.csv"` },
   });
 }
