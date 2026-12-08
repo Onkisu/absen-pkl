@@ -7,7 +7,7 @@ import FormImpor from '@/components/FormImpor';
 
 function Form({ s, kelas, tempat }) {
   return (
-    <form action={simpanSiswa} className="grid">
+    <form action={simpanSiswa} className="isian">
       {s && <input type="hidden" name="id" value={s.id} />}
       <label>Username / NIS<input name="username" defaultValue={s?.username} required /></label>
       <label>Nama lengkap<input name="nama" defaultValue={s?.nama} required /></label>

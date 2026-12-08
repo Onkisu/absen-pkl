@@ -11,9 +11,12 @@ export default async function Dashboard({ searchParams }) {
   return (
     <>
       <Filter tanggal={f.tanggal} pilih={f.kelas} kelas={await daftarKelas()} />
-      <div className="statistik">
-        {[['Total siswa', rows.length], ['Check in', n((r) => r.masuk_at)], ['Belum absen', n((r) => !r.masuk_at)], ['Check out', n((r) => r.pulang_at)], ['Laporan', n((r) => r.laporan_id)]].map(([label, nilai]) => (
-          <div key={label}>{label}<b>{nilai}</b></div>
+          <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        {[['Total siswa', rows.length, 'text-fg'], ['Check in', n((r) => r.masuk_at), 'text-okfg'], ['Belum absen', n((r) => !r.masuk_at), 'text-badfg'], ['Check out', n((r) => r.pulang_at), 'text-brand'], ['Laporan', n((r) => r.laporan_id), 'text-warnfg']].map(([label, nilai, warna]) => (
+          <div key={label} className="rounded-xl border border-line bg-card px-3.5 py-3 shadow-sm transition max-sm:last:odd:col-span-2 hover:-translate-y-0.5 hover:shadow-md">
+            <p className="kecil">{label}</p>
+            <p className={`text-2xl font-semibold tabular-nums ${warna}`}>{nilai}</p>
+          </div>
         ))}
       </div>
       <div className="kartu">

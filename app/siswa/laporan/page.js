@@ -16,7 +16,7 @@ export default async function Laporan({ searchParams }) {
         {sudah ? (
           <p className="ok">Laporan hari ini sudah dikirim.</p>
         ) : (
-          <form action={kirimLaporan} className="grid" style={{ gridTemplateColumns: '1fr' }}>
+          <form action={kirimLaporan} className="isian" style={{ gridTemplateColumns: '1fr' }}>
             <label>Kegiatan hari ini<textarea name="kegiatan" rows={5} minLength={10} required /></label>
             <label>Foto bukti kegiatan (wajib, maks 5 MB)
               <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required />

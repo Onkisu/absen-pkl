@@ -23,7 +23,7 @@ export default function FormTempat({ t, action }) {
   }
 
   return (
-    <form action={action} className="grid">
+    <form action={action} className="isian">
       {t && <input type="hidden" name="id" value={t.id} />}
       <label>Nama tempat<input name="nama" defaultValue={t?.nama} required /></label>
       <label>Alamat<input name="alamat" defaultValue={t?.alamat} /></label>

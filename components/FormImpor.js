@@ -32,7 +32,7 @@ export default function FormImpor() {
     <div className="kartu">
       <h2>Impor dari Excel / CSV</h2>
       <p className="kecil">Siswa baru: username = NIS, password awal = NISN. Data baru tersimpan setelah kamu klik Simpan.</p>
-      <div className="grid">
+      <div className="isian">
         <label>File (.xlsx / .csv)
           <input key={kunciInput} type="file" accept=".xlsx,.csv" disabled={pending}
             onChange={(e) => { setFile(e.target.files[0] ?? null); setHasil(null); }} />
@@ -77,7 +77,7 @@ export default function FormImpor() {
               </table>
             </div>
           )}
-          <div className="grid">
+          <div className="isian">
             <button type="button" disabled={!bisaSimpan || pending} onClick={() => kirim(simpanImpor)}>Simpan {baris.length} siswa</button>
             <button type="button" disabled={pending} onClick={() => { setHasil(null); setFile(null); setKunciInput((k) => k + 1); }}>Batal</button>
           </div>

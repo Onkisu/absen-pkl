@@ -7,7 +7,7 @@ export default async function Layout({ children }) {
   return (
     <>
       <Nav judul="Managerial PKL" menu={menu} />
-      <main>{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 sm:pb-12 motion-safe:[&>*]:animate-naik">{children}</main>
     </>
   );
 }

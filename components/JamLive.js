@@ -15,9 +15,9 @@ export default function JamLive({ zona }) {
   };
   return (
     <div>
-      <div>{now ? sapa() : '\u00a0'}</div>
-      <span className="jamlive">{now ? f({ hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '--.--.--'}</span>
-      <h3>{now ? f({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '\u00a0'}</h3>
+      <p className="text-xs text-white/80">{now ? sapa() : '\u00a0'}</p>
+      <span className="block text-4xl font-bold leading-tight tracking-tight tabular-nums sm:text-5xl">{now ? f({ hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '--.--.--'}</span>
+      <p className="mt-0.5 text-sm text-white/85">{now ? f({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '\u00a0'}</p>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 export default function FilterRentang({ r, kelas, children }) {
   return (
-    <form className="kartu grid">
+    <form className="kartu isian">
       <label>Cari nama / NIS / NISN<input type="search" name="cari" defaultValue={r.cari} placeholder="Ketik lalu Tampilkan" /></label>
       <label>Kelas
         <select name="kelas" defaultValue={r.kelas ?? ''}>

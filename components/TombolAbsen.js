@@ -70,20 +70,20 @@ export default function TombolAbsen({ jenis, label, action }) {
     );
   }
 
-  return (
+    return (
     <>
       {!buka && (
-        <button className="besar" onClick={bukaKamera} disabled={pending}>{pending ? 'Menyimpan…' : `${label} (selfie)`}</button>
+        <button className="besar relative !bg-white !bg-none !text-indigo-700 !shadow-lg !shadow-black/20" onClick={bukaKamera} disabled={pending}>{pending ? 'Menyimpan…' : `${label} (selfie)`}</button>
       )}
       {buka && (
-        <div className="kamera">
+        <div className="kamera relative">
           <video ref={video} autoPlay playsInline muted />
           <p className="kecil">Pastikan wajah terlihat jelas.</p>
-          <button className="besar" onClick={ambil} disabled={sibuk}>{sibuk ? 'Memproses…' : `Ambil foto & ${label}`}</button>
+          <button className="besar !bg-white !bg-none !text-indigo-700" onClick={ambil} disabled={sibuk}>{sibuk ? 'Memproses…' : `Ambil foto & ${label}`}</button>
           <button type="button" className="batal" onClick={tutup} disabled={sibuk}>Batal</button>
         </div>
       )}
-      {status && <p>{status}</p>}
+      {status && <p className="relative mt-2 rounded-lg bg-black/25 px-3 py-2 text-xs">{status}</p>}
     </>
   );
 }
