@@ -4,7 +4,7 @@ import { daftarKelas } from '@/lib/query';
 import { BATAS_LAPORAN, daftarLaporan, qs, rentang } from '@/lib/rekap';
 
 export default async function Laporan({ searchParams }) {
-  await wajib('admin');
+  await wajib(['admin', 'pembimbing']);
   const r = rentang(await searchParams, true);
   const rows = await daftarLaporan(r);
   const q = qs(r);

@@ -5,7 +5,7 @@ import { jam } from '@/lib/waktu';
 
 export async function GET(req) {
   const u = await userSaatIni();
-  if (u?.role !== 'admin') return new Response('Forbidden', { status: 403 });
+  if (!['admin', 'pembimbing'].includes(u?.role)) return new Response('Forbidden', { status: 403 });
   const r = rentang(Object.fromEntries(new URL(req.url).searchParams));
   const rows = await detail(r);
   const data = [['Tanggal', 'Username', 'Nama', 'Kelas', 'Tempat', 'Masuk', 'Pulang', 'Telat (menit)', 'Kegiatan'],

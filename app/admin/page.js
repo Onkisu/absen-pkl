@@ -4,7 +4,7 @@ import { bacaFilter, daftarKelas, monitoring } from '@/lib/query';
 import { jam } from '@/lib/waktu';
 
 export default async function Dashboard({ searchParams }) {
-  await wajib('admin');
+  await wajib(['admin', 'pembimbing']);
   const f = bacaFilter(await searchParams);
   const rows = await monitoring(f);
   const n = (fn) => rows.filter(fn).length;

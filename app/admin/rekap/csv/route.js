@@ -4,7 +4,7 @@ import { akhiran, rentang, rekap } from '@/lib/rekap';
 
 export async function GET(req) {
   const u = await userSaatIni();
-  if (u?.role !== 'admin') return new Response('Forbidden', { status: 403 });
+  if (!['admin', 'pembimbing'].includes(u?.role)) return new Response('Forbidden', { status: 403 });
   const r = rentang(Object.fromEntries(new URL(req.url).searchParams));
   const rows = await rekap(r);
   const data = [['Username', 'Nama', 'Kelas', 'Hadir', 'Lupa check out', 'Laporan'],

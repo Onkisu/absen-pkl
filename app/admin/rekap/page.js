@@ -4,7 +4,7 @@ import { daftarKelas } from '@/lib/query';
 import { qs, rekap, rentang } from '@/lib/rekap';
 
 export default async function Rekap({ searchParams }) {
-  await wajib('admin');
+  await wajib(['admin', 'pembimbing']);
   const r = rentang(await searchParams);
   const rows = await rekap(r);
   const q = qs(r);

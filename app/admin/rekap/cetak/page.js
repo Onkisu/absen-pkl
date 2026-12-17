@@ -4,7 +4,7 @@ import { detail, rentang } from '@/lib/rekap';
 import { jam } from '@/lib/waktu';
 
 export default async function Cetak({ searchParams }) {
-  await wajib('admin');
+  await wajib(['admin', 'pembimbing']);
   const r = rentang(await searchParams);
   const rows = (await detail(r)).filter((s) => s.laporan_id);
   return (
