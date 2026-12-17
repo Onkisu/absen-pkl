@@ -5,6 +5,8 @@ import TombolHapus from '@/components/TombolHapus';
 import { hapusSiswa, simpanSiswa } from '../actions';
 import { imporSiswa } from './impor-actions';
 import FormImpor from '@/components/FormImpor';
+import Halaman from '@/components/Halaman';
+import { aman } from '@/lib/rekap';
 
 function Form({ s, kelas, tempat }) {
   return (
@@ -41,15 +43,38 @@ export default async function Siswa({ searchParams }) {
   await wajib('admin');
   const kelas = await q('SELECT * FROM kelas ORDER BY nama');
   const tempat = await q('SELECT * FROM tempat_pkl ORDER BY nama');
+  const sp = await searchParams;
+  const fKelas = /^\d{1,9}$/.test(sp.kelas || '') ? Number(sp.kelas) : null;
+  const cari = String(sp.cari || '').trim().slice(0, 60);
+  const PER = 20;
+  const saring = `FROM users u LEFT JOIN kelas k ON k.id=u.kelas_id
+     WHERE u.role='siswa' AND ($1::int IS NULL OR u.kelas_id=$1)
+       AND ($2::text='' OR u.nama ILIKE '%'||$2||'%' OR u.username ILIKE '%'||$2||'%' OR u.nisn ILIKE '%'||$2||'%')`;
+  const [{ n: jumlah }] = await q(`SELECT count(*)::int AS n ${saring}`, [fKelas, aman(cari)]);
+  const totalHalaman = Math.max(1, Math.ceil(jumlah / PER));
+  const halaman = Math.min(/^\d{1,6}$/.test(sp.halaman || '') ? Math.max(1, Number(sp.halaman)) : 1, totalHalaman);
   const siswa = await q(
     `SELECT u.id,u.username,u.nama,u.kelas_id,u.tempat_id,u.aktif,u.nisn,u.jk,u.ttl,u.no_hp,k.nama AS kelas
-     FROM users u LEFT JOIN kelas k ON k.id=u.kelas_id WHERE role='siswa' ORDER BY k.nama,u.nama`
+     ${saring} ORDER BY k.nama,u.nama LIMIT ${PER} OFFSET $3`,
+    [fKelas, aman(cari), (halaman - 1) * PER]
   );
   return (
     <>
-      <Notif sp={await searchParams} />
+      <Notif sp={sp} />
       <FormImpor />
       <div className="kartu"><h2>Tambah Siswa</h2><Form kelas={kelas} tempat={tempat} /></div>
+            <form className="kartu isian">
+        <label>Cari nama / NIS / NISN<input type="search" name="cari" defaultValue={cari} /></label>
+        <label>Kelas
+          <select name="kelas" defaultValue={fKelas ?? ''}>
+            <option value="">Semua kelas</option>
+            {kelas.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
+          </select>
+        </label>
+        <button>Tampilkan</button>
+      </form>
+      <p className="kecil mb-2">{jumlah} siswa{jumlah > PER ? `, halaman ${halaman} dari ${totalHalaman}` : ''}</p>
+      {!siswa.length && <p className="py-6 text-center text-muted">Tidak ada siswa yang cocok.</p>}
       {siswa.map((s) => (
         <details className="kartu" key={s.id}>
           <summary><b>{s.nama}</b> · {s.kelas} · {s.username} {s.aktif ? '' : '(nonaktif)'}</summary>
@@ -57,6 +82,7 @@ export default async function Siswa({ searchParams }) {
                     <TombolHapus id={s.id} nama={s.nama} action={hapusSiswa} />
         </details>
       ))}
+            <Halaman halaman={halaman} total={totalHalaman} params={{ kelas: fKelas, cari }} />
     </>
   );
 }
