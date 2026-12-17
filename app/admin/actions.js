@@ -1,5 +1,7 @@
 'use server';
-import { q } from '@/lib/db';
+import { unlink } from 'node:fs/promises';
+import path from 'node:path';
+import { q, transaksi } from '@/lib/db';
 import { wajib } from '@/lib/auth';
 import { hashPassword } from '@/lib/password.mjs';
 import { gagal, sukses } from '@/lib/pesan';
@@ -85,4 +87,35 @@ export async function ubahJurusan(f) {
   const nama = teks(f, 'nama');
   if (!nama) gagal('/admin/kelas', 'Nama jurusan wajib diisi.');
   await jalankan('/admin/kelas', 'UPDATE jurusan SET nama=$1 WHERE id=$2', [nama, teks(f, 'id')]);
+}
+
+// Hapus permanen: absen, laporan, dan fotonya ikut terhapus
+export async function hapusSiswa(f) {
+  await wajib('admin');
+  const hal = '/admin/siswa';
+  const id = Number(teks(f, 'id'));
+  if (!Number.isInteger(id) || id < 1) gagal(hal, 'Siswa tidak valid.');
+  let file = null;
+  try {
+    file = await transaksi(async (t) => {
+      const [u] = await t("SELECT id FROM users WHERE id=$1 AND role='siswa'", [id]);
+      if (!u) return null;
+      const foto = [
+        ...(await t('SELECT foto AS f FROM laporan WHERE user_id=$1', [id])),
+        ...(await t('SELECT masuk_foto AS f FROM absensi WHERE user_id=$1', [id])),
+        ...(await t('SELECT pulang_foto AS f FROM absensi WHERE user_id=$1', [id])),
+      ].map((r) => r.f).filter(Boolean);
+      await t('DELETE FROM laporan WHERE user_id=$1', [id]);
+      await t('DELETE FROM absensi WHERE user_id=$1', [id]);
+      await t('DELETE FROM users WHERE id=$1', [id]);
+      return foto;
+    });
+  } catch (e) {
+    console.error(e);
+    gagal(hal, 'Gagal menghapus, tidak ada data yang berubah.');
+  }
+  if (!file) gagal(hal, 'Siswa tidak ditemukan.');
+  // File dihapus setelah data berhasil terhapus; kalau ada yang gagal, cuma jadi file yatim
+  await Promise.all(file.map((n) => unlink(path.join(process.cwd(), 'uploads', path.basename(n))).catch(() => {})));
+  sukses(hal, 'Siswa dihapus.');
 }

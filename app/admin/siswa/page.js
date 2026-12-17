@@ -1,7 +1,8 @@
 import Notif from '@/components/Notif';
 import { wajib } from '@/lib/auth';
 import { q } from '@/lib/db';
-import { simpanSiswa } from '../actions';
+import TombolHapus from '@/components/TombolHapus';
+import { hapusSiswa, simpanSiswa } from '../actions';
 import { imporSiswa } from './impor-actions';
 import FormImpor from '@/components/FormImpor';
 
@@ -53,6 +54,7 @@ export default async function Siswa({ searchParams }) {
         <details className="kartu" key={s.id}>
           <summary><b>{s.nama}</b> · {s.kelas} · {s.username} {s.aktif ? '' : '(nonaktif)'}</summary>
           <br /><Form s={s} kelas={kelas} tempat={tempat} />
+                    <TombolHapus id={s.id} nama={s.nama} action={hapusSiswa} />
         </details>
       ))}
     </>
