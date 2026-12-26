@@ -91,6 +91,34 @@ export async function ubahJurusan(f) {
   await jalankan('/admin/kelas', 'UPDATE jurusan SET nama=$1 WHERE id=$2', [nama, teks(f, 'id')]);
 }
 
+
+export async function hapusTempat(f) {
+  await wajib('admin');
+  const hal = '/admin/tempat';
+  const id = Number(teks(f, 'id'));
+  if (!Number.isInteger(id) || id < 1) gagal(hal, 'Tempat tidak valid.');
+  let alasan = null;
+  try {
+    alasan = await transaksi(async (t) => {
+      const [x] = await t(
+        `SELECT (SELECT count(*) FROM users WHERE role='siswa' AND tempat_id=$1)::int AS siswa,
+                (SELECT count(*) FROM absensi WHERE tempat_id=$1)::int AS absen`,
+        [id]
+      );
+      if (x.siswa) return `Masih ada ${x.siswa} siswa di tempat ini. Pindahkan dulu siswanya lewat menu Siswa.`;
+      if (x.absen) return 'Tempat ini sudah punya riwayat absen, jadi tidak bisa dihapus. Hilangkan centang Aktif saja.';
+      await t("DELETE FROM users WHERE role='iduka' AND tempat_id=$1", [id]);
+      await t('DELETE FROM tempat_pkl WHERE id=$1', [id]);
+      return null;
+    });
+  } catch (e) {
+    console.error(e);
+    gagal(hal, 'Gagal menghapus, tidak ada data yang berubah.');
+  }
+  if (alasan) gagal(hal, alasan);
+  sukses(hal, 'Tempat PKL dihapus.');
+}
+
 // Hapus permanen: absen, laporan, dan fotonya ikut terhapus
 export async function hapusSiswa(f) {
   await wajib('admin');
