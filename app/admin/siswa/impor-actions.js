@@ -5,6 +5,7 @@ import { wajib } from '@/lib/auth';
 import { transaksi } from '@/lib/db';
 import { bacaCsv, olahBaris, teksSel } from '@/lib/impor.mjs';
 import { hashPassword } from '@/lib/password.mjs';
+import { pastikanAkunIduka } from '@/lib/akun-iduka';
 
 class Batal extends Error {}
 class HanyaPratinjau extends Error {}
@@ -103,6 +104,7 @@ async function proses(f, simpan) {
           salah.push(e.message);
         }
       }
+      if (simpan && !salah.length) await pastikanAkunIduka(q);
       if (!simpan || salah.length) throw new HanyaPratinjau();
     });
   } catch (e) {

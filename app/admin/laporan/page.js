@@ -1,4 +1,5 @@
 import FilterRentang from '@/components/FilterRentang';
+import StatusLaporan from '@/components/StatusLaporan';
 import { wajib } from '@/lib/auth';
 import { daftarKelas } from '@/lib/query';
 import { BATAS_LAPORAN, daftarLaporan, qs, rentang } from '@/lib/rekap';
@@ -19,7 +20,7 @@ export default async function Laporan({ searchParams }) {
       <div className="galeri">
         {rows.map((l) => (
           <div className="kartu" key={l.id}>
-            <b>{l.nama}</b> · {l.kelas} · {l.tanggal}
+            <b>{l.nama}</b> · {l.kelas} · {l.tanggal} <StatusLaporan status={l.status} />
             <div className="kecil">{l.tempat}</div>
             <p style={{ whiteSpace: 'pre-wrap' }}>{l.kegiatan}</p>
             <a href={`/foto/${l.id}`} target="_blank"><img className="foto" src={`/foto/${l.id}`} alt={`Bukti ${l.nama}`} loading="lazy" /></a>

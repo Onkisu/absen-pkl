@@ -3,14 +3,16 @@ import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { q, transaksi } from '@/lib/db';
 import { wajib } from '@/lib/auth';
+import { pastikanAkunIduka } from '@/lib/akun-iduka';
 import { hashPassword } from '@/lib/password.mjs';
 import { gagal, sukses } from '@/lib/pesan';
 
 const teks = (f, k) => String(f.get(k) || '').trim();
 
-async function jalankan(hal, sql, params) {
+async function jalankan(hal, sql, params, sesudah) {
   try {
     await q(sql, params);
+    if (sesudah) await sesudah();
   } catch (e) {
     if (e.code === '23505') gagal(hal, 'Data dengan nama/username itu sudah ada.');
     if (['23502', '23503', '23514', '22P02'].includes(e.code)) gagal(hal, 'Data tidak valid, cek lagi isiannya.');
@@ -38,7 +40,7 @@ export async function simpanTempat(f) {
   const id = teks(f, 'id');
   if (id)
     await jalankan(hal, 'UPDATE tempat_pkl SET nama=$1,alamat=$2,latitude=$3,longitude=$4,radius_m=$5,jam_masuk=$6,jam_pulang=$7,toleransi_menit=$8,aktif=$9 WHERE id=$10', [...data, f.get('aktif') === 'on', id]);
-  await jalankan(hal, 'INSERT INTO tempat_pkl(nama,alamat,latitude,longitude,radius_m,jam_masuk,jam_pulang,toleransi_menit) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', data);
+    await jalankan(hal, 'INSERT INTO tempat_pkl(nama,alamat,latitude,longitude,radius_m,jam_masuk,jam_pulang,toleransi_menit) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', data, pastikanAkunIduka);
 }
 
 

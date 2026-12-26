@@ -4,7 +4,7 @@ import { wajib } from '@/lib/auth';
 export default async function Layout({ children }) {
   const u = await wajib(['admin', 'pembimbing']);
   const pantau = [['/admin', 'Hari Ini', 'home'], ['/admin/jurusan', 'Jurusan', 'gedung'], ['/admin/laporan', 'Laporan', 'dokumen'], ['/admin/rekap', 'Rekap', 'grafik']];
-  const kelola = [['/admin/tempat', 'Tempat PKL', 'pin'], ['/admin/siswa', 'Siswa', 'siswa'], ['/admin/kelas', 'Kelas', 'kelas']];
+  const kelola = [['/admin/tempat', 'Tempat PKL', 'pin'], ['/admin/siswa', 'Siswa', 'siswa'], ['/admin/kelas', 'Kelas', 'kelas'], ['/admin/akun-iduka', 'Akun IDUKA', 'kunci']];
   const admin = u.role === 'admin';
   return (
     <>

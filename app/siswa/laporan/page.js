@@ -1,3 +1,4 @@
+import StatusLaporan from '@/components/StatusLaporan';
 import Notif from '@/components/Notif';
 import { wajib } from '@/lib/auth';
 import { q } from '@/lib/db';
@@ -27,7 +28,7 @@ export default async function Laporan({ searchParams }) {
       </div>
       {daftar.map((l) => (
         <div className="kartu" key={l.id}>
-          <b>{l.tanggal}</b>
+          <b>{l.tanggal}</b> <StatusLaporan status={l.status} />
           <p style={{ whiteSpace: 'pre-wrap' }}>{l.kegiatan}</p>
           <img className="foto" src={`/foto/${l.id}`} alt="Bukti kegiatan" />
         </div>

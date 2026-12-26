@@ -10,6 +10,7 @@ const IKON = {
   grafik: 'M4 20V10m6 10V4m6 16v-7M2 20h20',
   pin: 'M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z',
   siswa: 'M16 8a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0',
+  kunci: 'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z',
   kelas: 'M3 8l9-4 9 4-9 4-9-4zM7 10v5c0 1 2.2 3 5 3s5-2 5-3v-5',
 };
 
@@ -25,7 +26,7 @@ const Logo = () => (
 
 export default function Sidebar({ judul, peran, menu }) {
   const path = usePathname();
-  const aktif = (href) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`));
+  const aktif = (href) => (href === '/admin' || href === '/iduka' ? path === href : path === href || path.startsWith(`${href}/`));
   return (
     <>
       {/* Desktop: sidebar kiri */}

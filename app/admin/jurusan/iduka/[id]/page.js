@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import StatusLaporan from '@/components/StatusLaporan';
 import { wajib } from '@/lib/auth';
 import { dataIduka, idAngka, siswaIduka } from '@/lib/pantau';
 import { hariIni, jam } from '@/lib/waktu';
@@ -37,7 +38,7 @@ export default async function Iduka({ params, searchParams }) {
                 <td data-label="Kelas">{r.kelas}</td>
                 <td data-label="Masuk">{jam(r.masuk_at)}</td>
                 <td data-label="Pulang">{jam(r.pulang_at)}</td>
-                <td data-label="Laporan"><span className={`lencana ${r.laporan_id ? 'sudah' : 'belum'}`}>{r.laporan_id ? 'Sudah' : 'Belum'}</span></td>
+                <td data-label="Laporan">{r.laporan_id ? <StatusLaporan status={r.laporan_status} /> : <span className="lencana belum">Belum dikirim</span>}</td>
               </tr>
             ))}
           </tbody>
